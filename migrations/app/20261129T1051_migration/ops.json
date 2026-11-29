@@ -1,0 +1,101 @@
+[
+  {
+    "id": "dropColumn.Share.data",
+    "label": "Drop column \"data\" from \"Share\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "data",
+        "table": "Share"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"data\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Share",
+          "data"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"data\" on \"Share\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"data\"",
+        "sql": "ALTER TABLE \"public\".\"Share\" DROP COLUMN \"data\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"data\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Share",
+          "data"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"data\" on \"Share\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SiteConfig",
+    "label": "Create table \"SiteConfig\"",
+    "summary": "Creates table \"SiteConfig\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SiteConfig"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SiteConfig\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SiteConfig\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SiteConfig\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SiteConfig\"",
+        "sql": "CREATE TABLE \"public\".\"SiteConfig\" (\n  \"key\" text NOT NULL,\n  \"value\" text NOT NULL,\n  PRIMARY KEY (\"key\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SiteConfig\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SiteConfig\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SiteConfig\""
+        }
+      }
+    ]
+  }
+]

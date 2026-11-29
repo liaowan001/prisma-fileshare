@@ -1,0 +1,182 @@
+[
+  {
+    "id": "column.public.WatchUrl.retryEveryMin",
+    "label": "Add column \"retryEveryMin\" to \"WatchUrl\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "retryEveryMin",
+        "table": "WatchUrl"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"retryEveryMin\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryEveryMin"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"retryEveryMin\" on \"WatchUrl\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"retryEveryMin\"",
+        "sql": "ALTER TABLE \"public\".\"WatchUrl\" ADD COLUMN \"retryEveryMin\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"retryEveryMin\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryEveryMin"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"retryEveryMin\" on \"WatchUrl\""
+        }
+      },
+      {
+        "description": "verify column \"retryEveryMin\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryEveryMin",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.WatchUrl.retryForHours",
+    "label": "Add column \"retryForHours\" to \"WatchUrl\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "retryForHours",
+        "table": "WatchUrl"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"retryForHours\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryForHours"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"retryForHours\" on \"WatchUrl\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"retryForHours\"",
+        "sql": "ALTER TABLE \"public\".\"WatchUrl\" ADD COLUMN \"retryForHours\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"retryForHours\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryForHours"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"retryForHours\" on \"WatchUrl\""
+        }
+      },
+      {
+        "description": "verify column \"retryForHours\" has type \"double precision\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryForHours",
+          "double precision"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.WatchUrl.retryStartedAt",
+    "label": "Add column \"retryStartedAt\" to \"WatchUrl\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "retryStartedAt",
+        "table": "WatchUrl"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"retryStartedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryStartedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"retryStartedAt\" on \"WatchUrl\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"retryStartedAt\"",
+        "sql": "ALTER TABLE \"public\".\"WatchUrl\" ADD COLUMN \"retryStartedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"retryStartedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryStartedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"retryStartedAt\" on \"WatchUrl\""
+        }
+      },
+      {
+        "description": "verify column \"retryStartedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "retryStartedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  }
+]

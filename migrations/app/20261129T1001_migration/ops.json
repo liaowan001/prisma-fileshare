@@ -1,0 +1,116 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Share",
+    "label": "Create table \"Share\"",
+    "summary": "Creates table \"Share\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Share"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Share\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Share\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Share\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Share\"",
+        "sql": "CREATE TABLE \"public\".\"Share\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"data\" bytea NOT NULL,\n  \"downloads\" int4 DEFAULT 0 NOT NULL,\n  \"expiresAt\" timestamptz(3),\n  \"filename\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"maxDownloads\" int4,\n  \"mime\" text NOT NULL,\n  \"passwordHash\" text,\n  \"size\" int4 NOT NULL,\n  \"token\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Share\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Share\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Share\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Share.Share_token_key",
+    "label": "Add unique constraint on \"Share\" (token)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Share_token_key",
+        "table": "Share"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Share_token_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Share_token_key",
+          "public",
+          "\"public\".\"Share\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Share_token_key\" on \"Share\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Share_token_key\"",
+        "sql": "ALTER TABLE \"public\".\"Share\" ADD CONSTRAINT \"Share_token_key\" UNIQUE (\"token\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Share_token_key\" exists on (token)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Share_token_key",
+          "public",
+          "\"public\".\"Share\"",
+          "u",
+          "[\"token\"]"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "column.public.WatchUrl.saveMode",
+    "label": "Add column \"saveMode\" to \"WatchUrl\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "saveMode",
+        "table": "WatchUrl"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"saveMode\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "saveMode"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"saveMode\" on \"WatchUrl\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"saveMode\"",
+        "sql": "ALTER TABLE \"public\".\"WatchUrl\" ADD COLUMN \"saveMode\" text DEFAULT 'overwrite' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"saveMode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "saveMode"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"saveMode\" on \"WatchUrl\""
+        }
+      },
+      {
+        "description": "verify column \"saveMode\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "saveMode",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"saveMode\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "WatchUrl",
+          "saveMode",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

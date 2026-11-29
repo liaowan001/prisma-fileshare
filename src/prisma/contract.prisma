@@ -1,0 +1,70 @@
+// use prisma-8
+
+model Share {
+  id           Int       @id @default(autoincrement())
+  token        String    @unique
+  filename     String
+  mime         String
+  size         Int
+  passwordHash String?
+  password     String?
+  owner        String?
+  downloads    Int       @default(0)
+  maxDownloads Int?
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now()) @onCreate(now())
+}
+
+model SiteConfig {
+  key   String @id
+  value String
+}
+
+model AppUser {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  password     String
+  email        String?
+  role         String   @default("member")
+  status       String   @default("pending")
+  quotaMB      Int      @default(500)
+  maxFileMB    Int      @default(100)
+  allowedTypes String   @default("")
+  fetchAccess  String   @default("none")
+  createdAt    DateTime @default(now()) @onCreate(now())
+}
+
+model GuestMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  content   String
+  createdAt DateTime @default(now()) @onCreate(now())
+}
+
+model VerifyCode {
+  id        Int      @id @default(autoincrement())
+  email     String
+  purpose   String
+  codeHash  String
+  expiresAt DateTime
+  createdAt DateTime @default(now()) @onCreate(now())
+}
+
+model WatchUrl {
+  id            Int       @id @default(autoincrement())
+  url           String
+  owner         String
+  slug          String?
+  shareToken    String?
+  mode          String    @default("manual")
+  saveMode      String    @default("overwrite")
+  retryEveryMin Int?
+  retryForHours Float?
+  retryStartedAt DateTime?
+  intervalMin   Int?
+  dailyTime     String?
+  enabled       Boolean   @default(true)
+  lastFetchedAt DateTime?
+  lastStatus    String?
+  createdAt     DateTime  @default(now()) @onCreate(now())
+}

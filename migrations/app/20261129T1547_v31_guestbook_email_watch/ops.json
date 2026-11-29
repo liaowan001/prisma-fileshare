@@ -1,0 +1,209 @@
+[
+  {
+    "id": "table.GuestMessage",
+    "label": "Create table \"GuestMessage\"",
+    "summary": "Creates table \"GuestMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "GuestMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"GuestMessage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GuestMessage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"GuestMessage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"GuestMessage\"",
+        "sql": "CREATE TABLE \"public\".\"GuestMessage\" (\n  \"content\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"GuestMessage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"GuestMessage\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"GuestMessage\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.VerifyCode",
+    "label": "Create table \"VerifyCode\"",
+    "summary": "Creates table \"VerifyCode\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "VerifyCode"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"VerifyCode\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VerifyCode\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"VerifyCode\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"VerifyCode\"",
+        "sql": "CREATE TABLE \"public\".\"VerifyCode\" (\n  \"codeHash\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"expiresAt\" timestamptz(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"purpose\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"VerifyCode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"VerifyCode\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"VerifyCode\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WatchUrl",
+    "label": "Create table \"WatchUrl\"",
+    "summary": "Creates table \"WatchUrl\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WatchUrl"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WatchUrl\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WatchUrl\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WatchUrl\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WatchUrl\"",
+        "sql": "CREATE TABLE \"public\".\"WatchUrl\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dailyTime\" text,\n  \"enabled\" bool DEFAULT true NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"intervalMin\" int4,\n  \"lastFetchedAt\" timestamptz(3),\n  \"lastStatus\" text,\n  \"mode\" text DEFAULT 'manual' NOT NULL,\n  \"owner\" text NOT NULL,\n  \"shareToken\" text,\n  \"slug\" text,\n  \"url\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WatchUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WatchUrl\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WatchUrl\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.AppUser.email",
+    "label": "Add column \"email\" to \"AppUser\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "email",
+        "table": "AppUser"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"email\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppUser",
+          "email"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"email\" on \"AppUser\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"email\"",
+        "sql": "ALTER TABLE \"public\".\"AppUser\" ADD COLUMN \"email\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"email\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppUser",
+          "email"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"email\" on \"AppUser\""
+        }
+      },
+      {
+        "description": "verify column \"email\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AppUser",
+          "email",
+          "text"
+        ]
+      }
+    ]
+  }
+]
