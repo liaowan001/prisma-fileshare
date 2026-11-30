@@ -1341,7 +1341,7 @@ app.get("/users", async (c) => {
 
 app.get("/settings", async (c) => {
   const user = await getSessionUser(c);
-  if (!isAdmin(user)) return c.redirect("/");
+  if (!user || !isAdmin(user)) return c.redirect("/");
   const origin = new URL(c.req.url).origin;
   return c.html(await settingsPage(user, origin));
 });
