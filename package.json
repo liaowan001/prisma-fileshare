@@ -29,12 +29,15 @@
     "@prisma/composer-prisma-cloud": "0.40.0",
     "@prisma/orm-postgres": "8.0.0-rc.25",
     "alchemy": "2.0.0-beta.87",
+    "effect": "4.1.4",
     "hono": "^4.13.13",
+    "pg": "^8.22.0",
     "temporal-polyfill": "^1.0.8"
   },
   "devDependencies": {
     "@prisma/dev": "0.25.2",
     "@types/node": "^26.6.5",
+    "@types/pg": "^8.20.0",
     "prisma": "8.0.0-rc.35",
     "tsdown": "^0.23.1",
     "tsx": "^4.23.15",
